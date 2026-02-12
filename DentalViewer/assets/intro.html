@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Simple DICOM Viewer - Welcome</title>
+
+    <style>
+        @font-face {
+            font-family: 'Poppins';
+            src: url('fonts/Poppins-Regular.ttf');
+            font-weight: 400;
+        }
+
+        @font-face {
+            font-family: 'Poppins';
+            src: url('fonts/Poppins-Bold.ttf');
+            font-weight: 700;
+        }
+
+        :root {
+            --bg-deep: #010101;
+            --bg-panel: #1a1a1a;
+            --accent-primary: #4ade80;
+            /* Light Green */
+            --accent-secondary: #fcc809;
+            /* Supernova */
+            --text-main: #fdfdfd;
+            --text-muted: #838888;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: 'Poppins', sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            overflow: hidden;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* --- HERO SECTION --- */
+        .hero-container {
+            margin-bottom: 50px;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        .logo-box {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #2a2a2a, #111);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid #333;
+            font-size: 40px;
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: -0.5px;
+            background: linear-gradient(to right, #fff, #bbb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: var(--accent-primary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+            margin-top: 10px;
+            opacity: 0.9;
+        }
+
+        /* --- LOADER --- */
+        .loader-wrapper {
+            width: 180px;
+            height: 4px;
+            background: #222;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 40px;
+        }
+
+        .loader-fill {
+            width: 0%;
+            height: 100%;
+            background: var(--accent-primary);
+            border-radius: 10px;
+            transition: width 0.05s linear;
+            box-shadow: 0 0 10px rgba(240, 98, 54, 0.5);
+        }
+
+        /* --- MENU CARDS --- */
+        .menu-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            width: 90%;
+            max-width: 400px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+            pointer-events: none;
+            /* Disabled until consent */
+        }
+
+        .menu-container.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .menu-card {
+            padding: 20px 15px;
+            border: none;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            min-height: 110px;
+            text-align: center;
+        }
+
+        .menu-card .icon {
+            font-size: 32px;
+            display: block;
+        }
+
+        .menu-card .label {
+            font-size: 13px;
+            line-height: 1.3;
+        }
+
+        .menu-card:active {
+            transform: scale(0.95);
+        }
+
+        .card-primary {
+            background: linear-gradient(135deg, var(--accent-primary), #22c55e);
+            color: white;
+            box-shadow: 0 6px 20px rgba(74, 222, 128, 0.3);
+            grid-column: span 2;
+        }
+
+        .card-primary:hover {
+            box-shadow: 0 8px 25px rgba(74, 222, 128, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .card-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+        }
+
+        .card-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .card-secondary .icon {
+            opacity: 0.8;
+        }
+
+        /* --- BUTTON STYLES FOR MODALS --- */
+        button {
+            border: none;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .btn-primary {
+            background: var(--accent-primary);
+            color: white;
+            padding: 14px;
+            border-radius: 16px;
+            font-size: 15px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: #22c55e;
+            box-shadow: 0 6px 20px rgba(74, 222, 128, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.96);
+        }
+
+        /* --- FOOTER --- */
+        .footer {
+            position: absolute;
+            bottom: 20px;
+            font-size: 10px;
+            color: #444;
+        }
+
+        .footer a {
+            color: var(--accent-primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* --- MODALS --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-card {
+            background: #1a1a1a;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 24px;
+            border: 1px solid #333;
+            padding: 30px;
+            text-align: left;
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-overlay.open .modal-card {
+            transform: scale(1);
+        }
+
+        .modal-card h2 {
+            margin-top: 0;
+            color: var(--accent-secondary);
+            font-size: 22px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .modal-card h3 {
+            font-size: 16px;
+            color: var(--text-main);
+            margin-top: 25px;
+            margin-bottom: 10px;
+            border-left: 3px solid var(--accent-primary);
+            padding-left: 10px;
+        }
+
+        .modal-card p,
+        .modal-card li {
+            font-size: 13px;
+            color: #ccc;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .modal-card strong {
+            color: var(--accent-secondary);
+        }
+
+        /* Consent Specific Styles */
+        .consent-options {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #333;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .checkbox-container input {
+            width: 20px;
+            height: 20px;
+            margin-top: 2px;
+            accent-color: var(--accent-primary);
+        }
+
+        .checkbox-label {
+            font-size: 13px;
+            color: #ddd;
+            line-height: 1.4;
+        }
+
+        .btn-consent {
+            width: 100%;
+            margin-top: 10px;
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .btn-consent.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Styling for the Video Tutorial link */
+        .video a {
+            color: yellow;
+            font-weight: 600;
+            text-decoration: underline;
+        }
+
+        .close-icon {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #333;
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0;
+            z-index: 10;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="hero-container">
+        <div class="logo-box">
+            <img src="logo.png" alt="Logo" style="width: 90px; height: 90px; padding:10px 0 0"
+                onerror="this.style.display='none'">
+        </div>
+        <h1>3D Anbu Dental Diagnostics</h1>
+        <div class="subtitle">Dicom Viewer</div>
+    </div>
+
+    <div class="loader-wrapper" id="loaderWrapper">
+        <div class="loader-fill" id="loaderFill"></div>
+    </div>
+
+    <div class="menu-container" id="mainMenu">
+        <button class="menu-card card-primary" onclick="launchViewer()">
+            <span class="icon">🚀</span>
+            <span class="label">Start Viewer</span>
+        </button>
+
+        <button class="menu-card card-secondary" onclick="toggleModal('instrModal')">
+            <span class="icon">📖</span>
+            <span class="label">User Guide</span>
+        </button>
+
+        <button class="menu-card card-secondary" onclick="toggleModal('aboutModal')">
+            <span class="icon">ℹ️</span>
+            <span class="label">About App</span>
+        </button>
+
+        <button class="menu-card card-secondary" onclick="toggleModal('disclaimerModal')">
+            <span class="icon">⚖️</span>
+            <span class="label">Medical Disclaimer</span>
+        </button>
+
+        <button class="menu-card card-secondary" onclick="shareLogs()">
+            <span class="icon">📝</span>
+            <span class="label">Share Logs</span>
+        </button>
+    </div>
+
+    <div class="footer">Version 7.0 • Powered by <a href="https://dentalorb.com">DentalOrb</a></div>
+
+    <!-- Mandatory Consent Modal -->
+    <div id="consentModal" class="modal-overlay">
+        <div class="modal-card">
+            <h2>Terms of Use & Consent</h2>
+            <div class="consent-content">
+                <p>3D Anbu Dental Diagnostics is a specialized DICOM image reader exclusively for <strong>CBCT (Cone
+                        Beam Computed Tomography)</strong> data.</p>
+
+                <p><strong>Non-Medical Device:</strong> This app is intended for basic display and research only. It is
+                    <strong>NOT a medical device</strong> and is not CE or FDA certified.</p>
+
+                <p><strong>Limitations:</strong>
+                <ul>
+                    <li>Strictly <strong>experimental</strong>; cannot be used for clinical diagnosis.</li>
+                    <li>Optimized for <strong>isometric voxel data</strong>. Anisotropic data may cause distortion.</li>
+                    <li>Measurements are for reference only. Do not rely on them for clinical decisions.</li>
+                </ul>
+                </p>
+
+                <p><strong>Liability:</strong> By using this app, you acknowledge that the developers bear <strong>no
+                        responsibility</strong> for any medical decisions or outcomes. You are solely responsible for
+                    data shared with third parties.</p>
+            </div>
+
+            <div class="consent-options">
+                <label class="checkbox-container">
+                    <input type="checkbox" id="consentCheck" onchange="validateConsent()">
+                    <span class="checkbox-label">I have read and agree to the Terms of Use and Consent.</span>
+                </label>
+
+                <label class="checkbox-container">
+                    <input type="checkbox" id="dontShowAgain">
+                    <span class="checkbox-label">Do not show this again.</span>
+                </label>
+
+                <button id="consentBtn" class="btn-primary btn-consent" onclick="acceptConsent()">
+                    Accept & Continue
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="instrModal" class="modal-overlay">
+        <div class="modal-card">
+            <button class="close-icon" onclick="toggleModal('instrModal')">×</button>
+            <h2>Workstation User Guide</h2>
+
+            <div class="guide-section">
+                <h3>📂 1. Data Import</h3>
+                <p><strong>Folder:</strong> Select a directory containing multiple DICOM files. The app will
+                    automatically sort and load them as a 3D volume.</p>
+                <p><strong>File:</strong> Select one or more specific .dcm files to view.</p>
+                <p><strong>Demo:</strong> Instantly load a sample CBCT scan to explore the app's features.</p>
+                <p><strong>Zip Import:</strong> You can now open ZIP files containing DICOMs directly from WhatsApp or
+                    Drive, or simply long-press the file to share it with the 3D Anbu Dental Diagnostics app. </p>
+            </div>
+
+            <div class="guide-section">
+                <h3>🔄 2. Multi-Planar Reconstruction (MPR)</h3>
+                <p>Toggle the <strong>🔄 View</strong> button to switch between anatomical planes:</p>
+                <ul>
+                    <li><strong>Axial:</strong> Transverse slices (Top-to-bottom).</li>
+                    <li><strong>Coronal:</strong> Frontal slices (Front-to-back).</li>
+                    <li><strong>Sagittal:</strong> Lateral slices (Side-to-side).</li>
+                </ul>
+            </div>
+
+            <div class="guide-section">
+                <h3>🦷 3. Panoramic & Cross-Sections</h3>
+                <p>Follow these steps to generate a Dental Panoramic view:</p>
+                <ol>
+                    <li>In <strong>Axial</strong> view, select the <strong>🦷 Arch</strong> tool.</li>
+                    <li>Tap multiple points along the curve of the jaw (dental ridge).</li>
+                    <li>Click on <strong>Done Arch</strong> to finish drawing the curve.</li>
+                    <li>The screen will split to show the <strong>Panoramic</strong> reconstruction and
+                        <strong>Cross-sectional</strong> slices.</li>
+                </ol>
+            </div>
+
+            <div class="guide-section">
+                <h3>🧊 4. 3D Volume Rendering</h3>
+                <p>Enter the <strong>3D</strong> viewport to visualize the entire volume in three dimensions:</p>
+                <ul>
+                    <li><strong>Density Threshold:</strong> Use the <strong>Min</strong> and <strong>Max</strong>
+                        density sliders to control visibility. This allows you to filter out soft tissue and focus on
+                        bone structures.</li>
+                    <li><strong>Navigation:</strong> Click "Scroll button" to rotate the model, "Zoom button" to zoom,
+                        and use pan button to drag.</li>
+                </ul>
+            </div>
+
+            <div class="guide-section">
+                <h3>🛠️ 5. Tool Operations</h3>
+                <p><strong>🖱️ Scroll:</strong> Ensure tool is active, then drag 1 finger Up/Down on the image to
+                    navigate through slices.</p>
+                <p><strong>✋ Pan:</strong> Select tool, then drag to move the image within the viewport.</p>
+                <p><strong>🔍 Zoom:</strong> Select tool, drag Up to zoom in, and Down to zoom out.</p>
+                <p><strong>🌗 Level:</strong> Select tool, drag Horizontally to adjust Contrast (Window Width) and
+                    Vertically to adjust Brightness (Window Level).</p>
+                <p><strong>👁️ Inv:</strong> Tap to toggle negative/invert mode for better bone contrast.</p>
+                <p><strong>📏 Ruler:</strong> Select tool, tap and drag between two points to measure distance in mm.
+                </p>
+                <p><strong>📐 Angle:</strong> Select tool, tap 3 separate points to calculate the angle between them.
+                </p>
+                <p><strong>✏️ Area:</strong> Select tool, drag to draw a freehand shape. The app will calculate the area
+                    in mm².</p>
+                <p><strong>📝 Note:</strong> Select tool, tap and drag to place an arrow, then type your clinical note.
+                </p>
+                <p><strong>❌ Erase:</strong> Select tool, then tap any existing measurement or note to delete it.</p>
+                <p><strong>🔬 Loupe:</strong> Select tool, then press and drag to move a magnifying glass over areas of
+                    interest.</p>
+            </div>
+
+            <div class="guide-section">
+                <h3> ▶ 6. Video Tutorial</h3>
+                <div class="video"><a href="https://youtu.be/WaCwEMahQvc">Click here for Video Tutorial</a></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="aboutModal" class="modal-overlay">
+        <div class="modal-card">
+            <button class="close-icon" onclick="toggleModal('aboutModal')">×</button>
+            <h2>About</h2>
+
+            <p><strong>3D Anbu Dental Diagnostics</strong> is a DICOM Viewer optimized for dental practitioners to view
+                CBCT volumes on the go.</p>
+            <p>This application is designed solely for verifying the Field of View (FOV) and providing a gross overview
+                of CBCT scans. <strong>It is not intended for detailed clinical examination, primary diagnosis, or
+                    treatment planning.</strong></p>
+            <p>Mainly intended for Regular screening purpose or for student studies.</p>
+
+            <h3>Key Capabilities</h3>
+            <p>Real-time Multiplanar & Curviplanar reconstruction from standard DICOM sets. Allows for detailed analysis
+                of anatomical structures across all planes.</p>
+            <p>Automated Panoramic generation from axial slices using a user-defined dental arch.</p>
+
+            <h3>Privacy & Security</h3>
+            <p><strong>No Cloud Uploads:</strong> All data processing is performed locally on your device. Patient
+                privacy is maintained as no data leaves the hardware.</p>
+
+            <div style="margin-top:25px; border-top:1px solid #333; padding-top:15px;">
+                <h3>Design Development</h3>
+                <p>Developed by <strong>Dr.Ch.Sai Kiran</strong>, Consultant Oral Radiologist.</p>
+                <p>This app was born from the real-world challenges faced in daily radiological practice. Recognizing
+                    that a laptop or workstation isn't always accessible when a CBCT scan arrives, Dr. Kiran developed
+                    this tool to bridge the gap. It allows for immediate scan overviews and quality checks—enabling
+                    timely decisions on scan repetitions and ensuring smooth workflow management from anywhere, at any
+                    time.</p>
+                <p style="text-align:center; font-size:12px; color:#666;">
+                    <a href="https://dentalorb.com"
+                        style="color:var(--accent-primary); text-decoration:none; font-weight:600;">DentalOrb</a><br>
+                    &copy; <span id="autoYear">2025</span> All Rights Reserved.
+                </p>
+                <script>document.getElementById('autoYear').innerText = new Date().getFullYear();</script>
+            </div>
+        </div>
+    </div>
+
+    <div id="disclaimerModal" class="modal-overlay">
+        <div class="modal-card">
+            <button class="close-icon" onclick="toggleModal('disclaimerModal')">×</button>
+            <h2>Medical Disclaimer</h2>
+            <p style="font-size: 15px; font-weight: 600; color: var(--accent-primary); margin-bottom: 20px;">
+                Experimental & Research Use Only</p>
+            <p>This application is strictly <strong>experimental</strong> and <strong>cannot be used for medical
+                    purposes</strong> or clinical diagnosis.</p>
+            <p>It is an innovative thought developed primarily for <strong>research purposes</strong> and to demonstrate
+                technical capabilities. The application is still in its <strong>development stage</strong>.</p>
+            <p>The app is designed to work with <strong>isometric voxel data</strong> (e.g., CBCT data). Using
+                anisotropic voxels, typically found in medical CT scans, may result in linear distortion in
+                reconstructed images.</p>
+            <p><strong>Important:</strong> All measurements are based on the metadata provided within the DICOM slices.
+                Please exercise caution and do not rely solely on these measurements for clinical decisions.</p>
+            <p>By using this app, you acknowledge that the author and developers <strong>bear no responsibility</strong>
+                for any medical decisions, inaccuracies, or outcomes resulting from its use.</p>
+            <p>Always consult certified medical imaging workstations and qualified professionals for diagnostic
+                purposes.</p>
+        </div>
+    </div>
+
+    <script>
+        const fill = document.getElementById('loaderFill');
+        const wrapper = document.getElementById('loaderWrapper');
+        const menu = document.getElementById('mainMenu');
+
+        let width = 0;
+        const interval = setInterval(() => {
+            if (width >= 100) {
+                clearInterval(interval);
+                finishLoading();
+            } else {
+                width += 2;
+                fill.style.width = width + '%';
+            }
+        }, 15);
+
+        function finishLoading() {
+            wrapper.style.opacity = '0';
+            wrapper.style.transition = 'opacity 0.3s';
+            setTimeout(() => {
+                wrapper.style.display = 'none';
+                checkConsentStatus();
+            }, 300);
+        }
+
+        function checkConsentStatus() {
+            const skipConsent = localStorage.getItem('hideConsent') === 'true';
+            if (skipConsent) {
+                showMenu();
+            } else {
+                toggleModal('consentModal');
+            }
+        }
+
+        function validateConsent() {
+            const isChecked = document.getElementById('consentCheck').checked;
+            const btn = document.getElementById('consentBtn');
+            if (isChecked) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        }
+
+        function acceptConsent() {
+            const dontShow = document.getElementById('dontShowAgain').checked;
+            if (dontShow) {
+                localStorage.setItem('hideConsent', 'true');
+            }
+            toggleModal('consentModal');
+            showMenu();
+        }
+
+        function showMenu() {
+            menu.classList.add('visible');
+        }
+
+        function launchViewer() {
+            // Show the ad to free users
+            if (typeof Android !== 'undefined' && Android.showInterstitialAd) {
+                Android.showInterstitialAd();
+            }
+            setTimeout(() => {
+                window.location.href = "index.html";
+            }, 150);
+        }
+
+        function shareLogs() {
+            if (typeof Android !== 'undefined' && Android.shareLogs) {
+                Android.shareLogs();
+            } else {
+                console.log("Android interface not available");
+            }
+        }
+
+        function toggleModal(id) {
+            const modal = document.getElementById(id);
+            if (modal.classList.contains('open')) {
+                modal.classList.remove('open');
+                setTimeout(() => modal.style.display = 'none', 300);
+            } else {
+                modal.style.display = 'flex';
+                setTimeout(() => modal.classList.add('open'), 10);
+            }
+        }
+
+        window.onclick = function (event) {
+            if (event.target.classList.contains('modal-overlay')) {
+                // Prevent closing consent modal by clicking outside
+                if (event.target.id === 'consentModal') return;
+
+                event.target.classList.remove('open');
+                setTimeout(() => event.target.style.display = 'none', 300);
+            }
+        }
+    </script>
+</body>
+
+</html>

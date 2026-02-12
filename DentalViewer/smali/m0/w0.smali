@@ -1,0 +1,129 @@
+.class public final Lm0/w0;
+.super Lm0/x0;
+.source "r8-map-id-c282e5a0b78d90c862f58436350df5623db1439be214797fdfa01639f8bd15b1"
+
+
+# instance fields
+.field public final e:Landroid/view/WindowInsetsAnimation;
+
+
+# direct methods
+.method public constructor <init>(Landroid/view/WindowInsetsAnimation;)V
+    .locals 4
+
+    .line 1
+    const/4 v0, 0x0
+
+    .line 2
+    const-wide/16 v1, 0x0
+
+    .line 3
+    .line 4
+    const/4 v3, 0x0
+
+    .line 5
+    invoke-direct {p0, v3, v0, v1, v2}, Lm0/x0;-><init>(ILandroid/view/animation/Interpolator;J)V
+
+    .line 6
+    .line 7
+    .line 8
+    iput-object p1, p0, Lm0/w0;->e:Landroid/view/WindowInsetsAnimation;
+
+    .line 9
+    .line 10
+    return-void
+.end method
+
+
+# virtual methods
+.method public final a()F
+    .locals 1
+
+    .line 1
+    iget-object v0, p0, Lm0/w0;->e:Landroid/view/WindowInsetsAnimation;
+
+    .line 2
+    .line 3
+    invoke-static {v0}, Lcom/google/android/gms/internal/ads/i;->a(Landroid/view/WindowInsetsAnimation;)F
+
+    .line 4
+    .line 5
+    .line 6
+    move-result v0
+
+    .line 7
+    return v0
+.end method
+
+.method public final b()J
+    .locals 2
+
+    .line 1
+    iget-object v0, p0, Lm0/w0;->e:Landroid/view/WindowInsetsAnimation;
+
+    .line 2
+    .line 3
+    invoke-static {v0}, Lcom/google/android/gms/internal/ads/i;->f(Landroid/view/WindowInsetsAnimation;)J
+
+    .line 4
+    .line 5
+    .line 6
+    move-result-wide v0
+
+    .line 7
+    return-wide v0
+.end method
+
+.method public final c()F
+    .locals 1
+
+    .line 1
+    iget-object v0, p0, Lm0/w0;->e:Landroid/view/WindowInsetsAnimation;
+
+    .line 2
+    .line 3
+    invoke-static {v0}, Lcom/google/android/gms/internal/ads/i;->y(Landroid/view/WindowInsetsAnimation;)F
+
+    .line 4
+    .line 5
+    .line 6
+    move-result v0
+
+    .line 7
+    return v0
+.end method
+
+.method public final d()I
+    .locals 1
+
+    .line 1
+    iget-object v0, p0, Lm0/w0;->e:Landroid/view/WindowInsetsAnimation;
+
+    .line 2
+    .line 3
+    invoke-static {v0}, Lcom/google/android/gms/internal/ads/i;->e(Landroid/view/WindowInsetsAnimation;)I
+
+    .line 4
+    .line 5
+    .line 6
+    move-result v0
+
+    .line 7
+    return v0
+.end method
+
+.method public final e(F)V
+    .locals 1
+
+    .line 1
+    iget-object v0, p0, Lm0/w0;->e:Landroid/view/WindowInsetsAnimation;
+
+    .line 2
+    .line 3
+    invoke-static {v0, p1}, Lcom/google/android/gms/internal/ads/i;->x(Landroid/view/WindowInsetsAnimation;F)V
+
+    .line 4
+    .line 5
+    .line 6
+    return-void
+.end method
